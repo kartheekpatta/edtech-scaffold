@@ -1,0 +1,442 @@
+# 🚀 BITSAT EdTech Platform — Backend (FastAPI)
+
+## 📌 Overview
+
+This repository contains the **backend system** for the BITSAT EdTech Mobile Application.
+
+The backend is built using **FastAPI** and follows a **modular, scalable, production-level architecture**.
+
+It powers a mobile-based learning platform that provides:
+
+* Online Test Series (OTS)
+* Online Question Bank (OQB)
+* Online Video Lectures (OVL)
+* Crash Course purchase & payments
+* Central Question Repository
+* Authentication (JWT + OTP)
+
+---
+
+# 🧠 System Architecture
+
+```
+Client (React Native App)
+        ↓
+FastAPI Backend (This Repo)
+        ↓
+MySQL Database + Azure Blob Storage
+        ↓
+External Services (Razorpay, YouTube, Mock Test API)
+```
+
+---
+
+# ⚙️ Tech Stack
+
+| Layer       | Technology       |
+| ----------- | ---------------- |
+| Backend API | FastAPI (Python) |
+| Database    | MySQL            |
+| ORM         | SQLAlchemy       |
+| Validation  | Pydantic         |
+| Auth        | JWT + OTP        |
+| Payments    | Razorpay         |
+| Storage     | Azure Blob       |
+| Deployment  | Docker + Azure   |
+
+---
+
+# 📁 Project Structure
+
+```
+backend/
+└── app/
+```
+
+---
+
+# 🔷 1. Entry Point
+
+## 📄 `main.py`
+
+* Initializes FastAPI app
+* Registers routers (`/api/v1`)
+* Adds middleware
+* Starts application
+
+---
+
+# 🔷 2. API Layer
+
+## 📁 `api/v1/`
+
+### 📄 `router.py`
+
+* Central router
+* Combines all modules
+
+Example:
+
+```python
+api_router.include_router(auth_router, prefix="/auth")
+```
+
+---
+
+# 🔷 3. Core Configuration
+
+## 📁 `core/`
+
+### `config.py`
+
+* Environment variables
+* DB connection string
+* JWT secret
+* Razorpay keys
+
+### `security.py`
+
+* Password hashing (bcrypt)
+* JWT token generation & validation
+
+### `constants.py`
+
+* Roles: admin, faculty, student
+* Error codes
+* Status values
+
+---
+
+# 🔷 4. Database Layer
+
+## 📁 `db/`
+
+### `database.py`
+
+* SQLAlchemy engine
+* DB session management
+
+### `base.py`
+
+* Base class for models
+
+---
+
+# 🔷 5. Middleware
+
+## 📁 `middleware/`
+
+Executed on EVERY request:
+
+1. **auth_middleware**
+
+   * Validates JWT
+
+2. **session_middleware**
+
+   * Ensures session is active
+
+3. **rbac_middleware**
+
+   * Role-based access control
+
+4. **enrollment_middleware**
+
+   * Checks course access
+
+---
+
+# 🔷 6. Models (Database Tables)
+
+## 📁 `models/`
+
+Each file represents a table.
+
+Examples:
+
+* `user.py` → users
+* `otp.py` → otp_logs
+* `course.py` → courses
+* `test.py` → tests
+
+👉 Only DB structure here (no logic)
+
+---
+
+# 🔷 7. Schemas (Validation Layer)
+
+## 📁 `schemas/`
+
+Defines:
+
+* Request validation
+* Response structure
+
+Example:
+
+```python
+class LoginRequest(BaseModel):
+    email: str
+    password: str
+```
+
+---
+
+# 🔷 8. Services (Business Logic) ⭐
+
+## 📁 `services/`
+
+Contains all core logic:
+
+* Authentication logic
+* OTP generation
+* Payment verification
+* Test scoring
+* Enrollment logic
+
+👉 This is the **brain of the backend**
+
+---
+
+# 🔷 9. Modules (Feature-Based Architecture)
+
+## 📁 `modules/`
+
+Each module represents a feature:
+
+| Module     | Responsibility       |
+| ---------- | -------------------- |
+| auth       | login, register, OTP |
+| content    | exam, subject, topic |
+| repository | question upload      |
+| courses    | course + payments    |
+| tests      | OTS + OQB engine     |
+| ovl        | video lectures       |
+| bookmarks  | saved questions      |
+| mock_test  | external test        |
+| admin      | faculty & analytics  |
+
+---
+
+## 📄 `routes.py` (inside modules)
+
+Defines API endpoints:
+
+```python
+@router.post("/login")
+def login():
+    return login_user()
+```
+
+---
+
+# 🔷 10. Utils
+
+## 📁 `utils/`
+
+Reusable helpers:
+
+* OTP generator
+* Email sender
+* Logger
+* Pagination
+* Response formatter
+
+---
+
+# 🔷 11. Tests
+
+## 📁 `tests/`
+
+* Unit tests
+* API tests
+
+---
+
+# 🔁 Request Flow
+
+```
+Client → Route → Service → Model → DB → Response
+```
+
+---
+
+# 🔐 Authentication Flow
+
+### Student:
+
+1. Register → OTP verification
+2. Login → JWT issued
+
+### Admin:
+
+1. Login → OTP required
+2. Verify OTP → JWT issued
+
+---
+
+# 💳 Payment Flow
+
+1. Create Razorpay order
+2. User completes payment
+3. Verify signature
+4. Create enrollment
+
+---
+
+# 🧪 Test Engine Flow
+
+1. Start test
+2. Save responses
+3. Submit test
+4. Calculate score & rank
+
+---
+
+# 📚 Development Plan
+
+---
+
+## Phase 1: Setup
+
+* Install dependencies
+* Setup FastAPI
+* Setup DB connection
+
+---
+
+## Phase 2: Authentication
+
+* User model
+* OTP system
+* JWT login
+
+---
+
+## Phase 3: Content
+
+* Exams
+* Subjects
+* Topics
+* Chapters
+
+---
+
+## Phase 4: Repository
+
+* Upload questions
+* Approve questions
+
+---
+
+## Phase 5: Courses & Payments
+
+* Course creation
+* Razorpay integration
+* Enrollment
+
+---
+
+## Phase 6: Test Engine
+
+* Test creation
+* Attempt flow
+* Results
+
+---
+
+## Phase 7: OVL
+
+* Videos
+* Study materials
+* Quizzes
+
+---
+
+## Phase 8: Extras
+
+* Bookmarks
+* Mock test
+* Profile
+
+---
+
+# ⚠️ Coding Rules
+
+### ✅ Do:
+
+* Keep routes clean
+* Use services for logic
+* Use schemas for validation
+
+### ❌ Don’t:
+
+* Write logic in routes
+* Mix layers
+* Direct DB access in routes
+
+---
+
+# 🔐 Security Practices
+
+* JWT authentication
+* OTP verification
+* RBAC
+* Session validation
+
+---
+
+# 🚀 Running the Project
+
+### Install dependencies
+
+```bash
+pip install -r requirements.txt
+```
+
+### Run server
+
+```bash
+uvicorn app.main:app --reload
+```
+
+---
+
+# 🌱 Environment Variables (.env)
+
+```
+DATABASE_URL=
+JWT_SECRET=
+RAZORPAY_KEY=
+RAZORPAY_SECRET=
+```
+
+---
+
+# 📈 Future Improvements
+
+* Redis caching
+* Background workers
+* Rate limiting
+* Monitoring & logging
+
+---
+
+# 🎯 Goal
+
+Build a **production-ready backend** with:
+
+* Clean architecture
+* Scalable design
+* Secure APIs
+* Real-world engineering practices
+
+---
+
+# 💡 Final Note
+
+Start small:
+
+👉 First milestone: **Auth module working**
+
+Then build feature-by-feature 🚀
